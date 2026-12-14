@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { NewNote } from '@/types/note';
 
 export const initialDraft: NewNote = {
@@ -22,6 +22,9 @@ export const useNoteDraftStore = create<NoteDraftState>()(
         set((state) => ({ draft: { ...state.draft, ...note } })),
       clearDraft: () => set({ draft: initialDraft }),
     }),
-    { name: 'notehub-draft', skipHydration: true },
+    {
+      name: 'notehub-draft',
+      storage: createJSONStorage(() => localStorage),
+    },
   ),
 );

@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import css from './NoteForm.module.css';
 import { createNote } from '@/lib/api';
 import { NOTE_TAGS } from '@/lib/tags';
-import { useNoteDraftStore } from '@/lib/store/noteStore';
+import { initialDraft, useNoteDraftStore } from '@/lib/store/noteStore';
 import type { NewNote, NoteTag } from '@/types/note';
 
 type FormErrors = Partial<Record<keyof NewNote, string>>;
@@ -31,14 +31,18 @@ function validate(note: NewNote): FormErrors {
 export default function NoteForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const draft = useNoteDraftStore((state) => state.draft);
+  const storedDraft = useNoteDraftStore((state) => state.draft);
   const setDraft = useNoteDraftStore((state) => state.setDraft);
   const clearDraft = useNoteDraftStore((state) => state.clearDraft);
   const [errors, setErrors] = useState<FormErrors>({});
 
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
-    useNoteDraftStore.persist.rehydrate();
+    setMounted(true);
   }, []);
+
+  const draft = mounted ? storedDraft : initialDraft;
 
   const goBack = () => {
     if (window.history.length > 1) router.back();
